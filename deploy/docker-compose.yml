@@ -1,0 +1,38 @@
+# Case Tracker on the Proxmox box.
+# Start:   docker compose up -d
+# Update:  docker compose pull && docker compose up -d
+services:
+  case-tracker:
+    image: ghcr.io/kevln86/case-tracker:latest
+    container_name: case-tracker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Europe/London
+    volumes:
+      - ./data:/data
+    # Only listen on this machine. Tailscale Serve publishes it to your tailnet over HTTPS.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  # Google Drive link for Claude's inbox/outbox and the nightly backup copy.
+  # Turned on later with:  docker compose --profile drive up -d
+  drive-sync:
+    image: rclone/rclone:latest
+    container_name: case-tracker-drive
+    restart: unless-stopped
+    profiles: ["drive"]
+    user: "1000:1000"
+    volumes:
+      - ./rclone:/config/rclone
+      - ./data:/data
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        while true; do
+          rclone move  gdrive:CaseTracker/inbox  /data/inbox  --exclude "processed/**" --exclude "failed/**" -q
+          rclone copy  /data/outbox  gdrive:CaseTracker/outbox -q
+          rclone copy  /data/backups gdrive:CaseTracker/backups --max-age 48h -q
+          sleep 120
+        done

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Case Tracker</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="nav" hidden>
+    <div class="brand"><img src="/icon.svg" alt=""><span>Case Tracker</span></div>
+    <a href="#/" data-r="">Today</a>
+    <a href="#/cases" data-r="cases">Cases</a>
+    <a href="#/deadlines" data-r="deadlines">Deadlines</a>
+    <a href="#/todos" data-r="todos">To-dos</a>
+    <a href="#/money" data-r="money">Money</a>
+    <a href="#/activity" data-r="activity">Activity</a>
+    <a href="#/settings" data-r="settings" class="settings-link">Settings</a>
+  </nav>
+  <main id="main"><div class="loading">Loading…</div></main>
+</div>
+<dialog id="modal"><form method="dialog" id="modal-form"></form></dialog>
+<div id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
