@@ -6,3 +6,9 @@ deploy/data/
 deploy/rclone/
 *.db
 *.json.local
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.p12
+*.jks

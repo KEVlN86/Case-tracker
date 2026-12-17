@@ -1,0 +1,50 @@
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "Using the saved signing key"
+          else
+            keytool -genkeypair -alias casetracker -keyalg RSA -keysize 2048 -validity 10000 \
+              -storetype pkcs12 -keystore "$RUNNER_TEMP/release.p12" -storepass casetracker -keypass casetracker \
+              -dname "CN=Case Tracker"
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret, so this build has a one-off key. Updates will need an uninstall first."
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASS=casetracker" >> "$GITHUB_ENV"
+      - name: Build APK
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk CaseTracker.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CaseTracker-apk
+          path: CaseTracker.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Android app build ${{ github.run_number }}
+          files: CaseTracker.apk
+          make_latest: true

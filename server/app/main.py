@@ -154,6 +154,7 @@ async def create(tbl: str, request: Request, token=Depends(auth.require)):
 
 
 @app.patch("/api/{tbl}/{rid}")
+@app.post("/api/{tbl}/{rid}")  # same, for clients without PATCH (Android)
 async def patch(tbl: str, rid: int, request: Request, token=Depends(auth.require)):
     data = await request.json()
     try:
