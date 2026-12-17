@@ -203,6 +203,12 @@ def write_snapshot():
         if c["notes"]:
             lines.append(f"- Notes: {c['notes']}")
         lines.append("")
+    general = [t for t in data["todos"] if t["case_id"] is None and not t["done"]]
+    if general:
+        lines.append("## General to-dos")
+        for t in general:
+            lines.append(f"- To-do (id {t['id']}): {t['text']}{' by ' + _ord(t['due']) if t['due'] else ''}")
+        lines.append("")
     with open(os.path.join(OUTBOX, "snapshot.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
