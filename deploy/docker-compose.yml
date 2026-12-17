@@ -16,6 +16,7 @@ services:
       - "127.0.0.1:8080:8080"
 
   # Google Drive link for Claude's inbox/outbox and the nightly backup copy.
+  # The rclone remote 'gdrive' is rooted at the CaseTracker folder (root_folder_id), so it can't touch anything else by path.
   # Turned on later with:  docker compose --profile drive up -d
   drive-sync:
     image: rclone/rclone:latest
@@ -31,8 +32,8 @@ services:
       - -c
       - |
         while true; do
-          rclone move  gdrive:CaseTracker/inbox  /data/inbox  --exclude "processed/**" --exclude "failed/**" -q
-          rclone copy  /data/outbox  gdrive:CaseTracker/outbox -q
-          rclone copy  /data/backups gdrive:CaseTracker/backups --max-age 48h -q
+          rclone move  gdrive:inbox  /data/inbox  --exclude "processed/**" --exclude "failed/**" -q
+          rclone copy  /data/outbox  gdrive:outbox -q
+          rclone copy  /data/backups gdrive:backups --max-age 48h -q
           sleep 120
         done
